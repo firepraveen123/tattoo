@@ -1,0 +1,502 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { StudioDatePicker } from "@/components/StudioDatePicker";
+import { StudioSelect } from "@/components/StudioSelect";
+import { StudioShell } from "@/components/StudioShell";
+
+interface Customer {
+  id: string;
+  code: string;
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  style: string;
+  snippet: string;
+  firstVisit: string;
+  consent: string;
+}
+
+function ConsentPill({ status }: { status: string }) {
+  if (status === "Opted-In") {
+    return (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm bg-success-soft text-success-text whitespace-nowrap">
+        Opted-In
+      </span>
+    );
+  }
+  if (status === "Unsubscribed") {
+    return (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm bg-warning-soft text-warning-text whitespace-nowrap">
+        Unsubscribed
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm bg-primary-container text-on-primary-container whitespace-nowrap">
+      Do-Not-Contact
+    </span>
+  );
+}
+
+export default function CustomerManagementPage() {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [styleFilter, setStyleFilter] = useState("");
+  const [consentFilter, setConsentFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
+    null
+  );
+
+  const loadCustomers = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set("q", search.trim());
+      if (styleFilter) params.set("style", styleFilter);
+      if (consentFilter) params.set("consent", consentFilter);
+      if (dateFilter) params.set("fromDate", dateFilter);
+
+      const res = await fetch(`/api/customers?${params.toString()}`);
+      const data = (await res.json()) as {
+        customers?: Customer[];
+        error?: string;
+      };
+      if (!res.ok) {
+        setError(data.error || "Failed to load customers from MongoDB.");
+        setCustomers([]);
+      } else {
+        setCustomers(data.customers || []);
+      }
+    } catch {
+      setError("Network error while loading customers.");
+      setCustomers([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, styleFilter, consentFilter, dateFilter]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadCustomers();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [loadCustomers]);
+
+  function clearFilters() {
+    setSearch("");
+    setStyleFilter("");
+    setConsentFilter("");
+    setDateFilter("");
+  }
+
+  async function handleDelete(id: string) {
+    try {
+      const res = await fetch(`/api/customers/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setCustomers((prev) => prev.filter((c) => c.id !== id));
+        if (selectedCustomer?.id === id) setSelectedCustomer(null);
+        toast.success("Customer Removed", {
+          description: "Record deleted from MongoDB.",
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return (
+    <StudioShell>
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Context Header */}
+        <header className="bg-surface border-b border-outline px-gutter-md lg:px-gutter-lg py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md min-h-[72px]">
+          <div>
+            <p className="font-label text-label-sm uppercase text-on-surface-variant">
+              IMPRESSIVE TATTOO STUDIOZ / CUSTOMER MANAGEMENT
+            </p>
+            <h1 className="font-headline text-headline-lg text-on-surface">
+              Customer Management
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/customer-registration"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-surface hover:bg-surface-container-high text-on-surface border border-outline rounded-md transition-colors duration-state-change ease-state-change"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                add
+              </span>
+              <span className="font-label text-label-lg">New Client</span>
+            </Link>
+
+            <Link
+              href="/whatsapp-campaigns"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary rounded-md transition-colors duration-state-change ease-state-change"
+            >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                campaign
+              </span>
+              <span className="font-label text-label-lg">
+                Launch WhatsApp Blast
+              </span>
+            </Link>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <div className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md lg:gap-gutter-lg w-full">
+          {error && (
+            <div className="p-3.5 rounded-md bg-warning-soft border border-outline text-warning-text font-body text-body-md">
+              {error}
+            </div>
+          )}
+
+          {/* Filter & Action Toolbar Card */}
+          <section
+            aria-label="Customer Search and Filters"
+            className="relative z-20 anim-slide-right bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)] flex flex-col gap-gutter-md"
+          >
+            {/* Row 1: Search + Actions */}
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
+              <label className="flex-1 min-w-0">
+                <span className="sr-only">
+                  Search by client name, ID, or WhatsApp number
+                </span>
+                <div className="relative flex items-center">
+                  <span
+                    className="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[18px] pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    search
+                  </span>
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by client name, ID, or WhatsApp number..."
+                    className="w-full pl-10 pr-4 py-2.5 bg-surface-container border border-outline rounded-md text-body-md text-on-surface placeholder:text-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change"
+                  />
+                </div>
+              </label>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/customer-registration"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary rounded-md transition-colors duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    person_add
+                  </span>
+                  <span className="font-label text-label-lg whitespace-nowrap">
+                    Register Customer
+                  </span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Row 2: Secondary Filter Bar */}
+            <div className="pt-gutter-md border-t border-outline grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Tattoo Style
+                </span>
+                <StudioSelect
+                  value={styleFilter}
+                  onChange={setStyleFilter}
+                  ariaLabel="Tattoo Style"
+                  options={[
+                    { value: "", label: "All Tattoo Styles" },
+                    { value: "Fine Line", label: "Fine Line" },
+                    { value: "Japanese Irezumi", label: "Japanese Irezumi" },
+                    { value: "Realism", label: "Realism" },
+                    { value: "Blackwork", label: "Blackwork" },
+                    { value: "Traditional", label: "Traditional" },
+                    { value: "Minimalist", label: "Minimalist" },
+                  ]}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Consent Status
+                </span>
+                <StudioSelect
+                  value={consentFilter}
+                  onChange={setConsentFilter}
+                  ariaLabel="Consent Status"
+                  options={[
+                    { value: "", label: "All Consent Statuses" },
+                    { value: "Opted-In", label: "Opted-In" },
+                    { value: "Unsubscribed", label: "Unsubscribed" },
+                    { value: "Do-Not-Contact", label: "Do-Not-Contact" },
+                  ]}
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  From Date
+                </span>
+                <StudioDatePicker
+                  value={dateFilter}
+                  onChange={setDateFilter}
+                  placeholder="Enter from date"
+                  ariaLabel="From Date"
+                />
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-end gap-3">
+                <span className="font-body text-body-md text-on-surface-variant tabular-nums">
+                  {loading
+                    ? "Loading..."
+                    : `${customers.length} ${
+                        customers.length === 1 ? "client shown" : "clients shown"
+                      }`}
+                </span>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-transparent hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border border-outline rounded-md transition-colors duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                    filter_alt_off
+                  </span>
+                  <span className="font-label text-label-lg whitespace-nowrap">
+                    Clear Filters
+                  </span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Customer Directory Data Table */}
+          <section
+            aria-label="Customer Directory Table"
+            className="anim-enter anim-delay-1 bg-surface border border-outline rounded-lg overflow-hidden shadow-[0_1px_2px_0_rgba(24,24,27,0.04)] flex flex-col"
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-surface-container border-b border-outline">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+                      Customer ID
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface whitespace-nowrap">
+                      Name &amp; Email
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+                      WhatsApp Number
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+                      Location
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+                      Tattoo Preference
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+                      First Visit
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+                      Consent Status
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline">
+                  {loading ? (
+                    <tr>
+                      <td
+                        colSpan={8}
+                        className="px-gutter-lg py-10 text-center text-body-md text-on-surface-variant"
+                      >
+                        Loading customers from MongoDB...
+                      </td>
+                    </tr>
+                  ) : customers.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={8}
+                        className="px-gutter-lg py-10 text-center text-body-md text-on-surface-variant"
+                      >
+                        No matching customers found in MongoDB.
+                      </td>
+                    </tr>
+                  ) : (
+                    customers.map((c, idx) => (
+                      <tr
+                        key={c.id}
+                        style={{ animationDelay: `${80 + idx * 40}ms` }}
+                        className="anim-row hover:bg-surface-container transition-colors duration-state-change"
+                      >
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className="font-mono text-mono-md text-on-surface">
+                            {c.code}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <div className="font-body text-body-md text-on-surface capitalize">
+                            {c.name}
+                          </div>
+                          <div className="font-label text-label-sm text-on-surface-variant">
+                            {c.email}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className="font-mono text-mono-md text-on-surface">
+                            {c.phone}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className="font-body text-body-md text-on-surface-variant capitalize">
+                            {c.location}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm bg-surface-container-high text-on-surface capitalize">
+                            {c.style}
+                          </span>
+                          <div className="font-label text-label-sm text-on-surface-variant mt-1 capitalize">
+                            {c.snippet}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className="font-body text-body-md text-on-surface-variant tabular-nums">
+                            {c.firstVisit}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <ConsentPill status={c.consent} />
+                        </td>
+                        <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCustomer(c)}
+                              aria-label={`View history for ${c.name}`}
+                              className="p-1.5 rounded-md hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+                            >
+                              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                visibility
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDelete(c.id)}
+                              aria-label={`Delete ${c.name}`}
+                              className="p-1.5 rounded-md hover:bg-primary-container text-on-surface-variant hover:text-on-primary-container transition-colors duration-state-change"
+                            >
+                              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                delete
+                              </span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <footer className="px-gutter-lg py-3.5 bg-surface-container border-t border-outline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p className="font-body text-body-md text-on-surface-variant tabular-nums">
+                Showing{" "}
+                <span className="text-on-surface font-label">
+                  {customers.length}
+                </span>{" "}
+                records from MongoDB
+              </p>
+            </footer>
+          </section>
+        </div>
+      </div>
+
+      {/* Customer History Drawer Modal */}
+      {selectedCustomer && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="history-modal-title"
+          className="fixed inset-0 z-50 flex justify-end bg-on-surface/25"
+        >
+          <div className="w-full max-w-md bg-surface border-l border-outline min-h-screen p-gutter-lg flex flex-col justify-between overflow-y-auto">
+            <div className="flex flex-col gap-gutter-lg">
+              <div className="flex items-start justify-between gap-4 border-b border-outline pb-4">
+                <div>
+                  <p className="font-mono text-mono-md text-primary">
+                    {selectedCustomer.code}
+                  </p>
+                  <h2
+                    id="history-modal-title"
+                    className="font-headline text-headline-lg text-on-surface capitalize"
+                  >
+                    {selectedCustomer.name}
+                  </h2>
+                  <p className="font-body text-body-md text-on-surface-variant capitalize">
+                    {selectedCustomer.phone} · {selectedCustomer.location}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCustomer(null)}
+                  aria-label="Close customer history"
+                  className="inline-flex items-center justify-center w-9 h-9 bg-surface hover:bg-surface-container-high text-on-surface border border-outline rounded-md"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <h3 className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Profile Details
+                </h3>
+                <ol className="border-l-2 border-primary pl-4 flex flex-col gap-5">
+                  <li>
+                    <p className="font-label text-label-sm text-primary uppercase">
+                      {selectedCustomer.firstVisit} · First Visit
+                    </p>
+                    <p className="font-body text-body-md text-on-surface mt-0.5 capitalize">
+                      {selectedCustomer.style} — {selectedCustomer.snippet}.
+                    </p>
+                  </li>
+                  <li>
+                    <p className="font-label text-label-sm text-success-text uppercase">
+                      Consent Status
+                    </p>
+                    <p className="font-body text-body-md text-on-surface mt-0.5">
+                      {selectedCustomer.consent}
+                    </p>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-outline flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedCustomer(null)}
+                className="px-4 py-2.5 bg-surface hover:bg-surface-container-high text-on-surface border border-outline rounded-md font-label text-label-lg"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </StudioShell>
+  );
+}
