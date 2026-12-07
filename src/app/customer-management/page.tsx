@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getAfterCareWhatsAppUrl, type AfterCareLang } from "@/lib/after-care";
 import { StudioDatePicker } from "@/components/StudioDatePicker";
 import { StudioSelect } from "@/components/StudioSelect";
 import { StudioShell } from "@/components/StudioShell";
@@ -17,6 +18,7 @@ interface Customer {
   style: string;
   snippet: string;
   firstVisit: string;
+  amount?: number;
   consent: string;
 }
 
@@ -50,6 +52,7 @@ export default function CustomerManagementPage() {
   const [styleFilter, setStyleFilter] = useState("");
   const [consentFilter, setConsentFilter] = useState("");
   const [dateFilter, setDateFilter] = useState("");
+  const [afterCareLang, setAfterCareLang] = useState<AfterCareLang>("tamil");
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null
   );
@@ -155,12 +158,6 @@ export default function CustomerManagementPage() {
 
         {/* Main Content */}
         <div className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md lg:gap-gutter-lg w-full">
-          {error && (
-            <div className="p-3.5 rounded-md bg-warning-soft border border-outline text-warning-text font-body text-body-md">
-              {error}
-            </div>
-          )}
-
           {/* Filter & Action Toolbar Card */}
           <section
             aria-label="Customer Search and Filters"
@@ -228,17 +225,17 @@ export default function CustomerManagementPage() {
 
               <div className="flex flex-col gap-1.5">
                 <span className="font-label text-label-sm uppercase text-on-surface-variant">
-                  Consent Status
+                  After-Care Language
                 </span>
                 <StudioSelect
-                  value={consentFilter}
-                  onChange={setConsentFilter}
-                  ariaLabel="Consent Status"
+                  value={afterCareLang}
+                  onChange={(val) => setAfterCareLang(val as AfterCareLang)}
+                  ariaLabel="After-Care Language"
                   options={[
-                    { value: "", label: "All Consent Statuses" },
-                    { value: "Opted-In", label: "Opted-In" },
-                    { value: "Unsubscribed", label: "Unsubscribed" },
-                    { value: "Do-Not-Contact", label: "Do-Not-Contact" },
+                    { value: "english", label: "English" },
+                    { value: "kannada", label: "Kannada" },
+                    { value: "telugu", label: "Telugu" },
+                    { value: "tamil", label: "Tamil" },
                   ]}
                 />
               </div>
@@ -307,7 +304,7 @@ export default function CustomerManagementPage() {
                       First Visit
                     </th>
                     <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
-                      Consent Status
+                      Amount
                     </th>
                     <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant text-right whitespace-nowrap">
                       Actions
@@ -377,10 +374,24 @@ export default function CustomerManagementPage() {
                           </span>
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap">
-                          <ConsentPill status={c.consent} />
+                          <span className="font-mono text-mono-md text-on-surface tabular-nums">
+                            ₹{Number(c.amount || 0).toLocaleString("en-IN")}
+                          </span>
                         </td>
                         <td className="px-4 py-3.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
+                            <a
+                              href={getAfterCareWhatsAppUrl(c.phone, afterCareLang)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Send after-care instructions to ${c.name}`}
+                              title="Send After-Care Instructions on WhatsApp"
+                              className="p-2 rounded-md hover:bg-success-soft text-success-text transition-colors duration-state-change"
+                            >
+                              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                                chat
+                              </span>
+                            </a>
                             <button
                               type="button"
                               onClick={() => setSelectedCustomer(c)}
@@ -473,14 +484,6 @@ export default function CustomerManagementPage() {
                       {selectedCustomer.style} — {selectedCustomer.snippet}.
                     </p>
                   </li>
-                  <li>
-                    <p className="font-label text-label-sm text-success-text uppercase">
-                      Consent Status
-                    </p>
-                    <p className="font-body text-body-md text-on-surface mt-0.5">
-                      {selectedCustomer.consent}
-                    </p>
-                  </li>
                 </ol>
               </div>
             </div>
@@ -493,6 +496,19 @@ export default function CustomerManagementPage() {
               >
                 Close
               </button>
+              <div className="pt-4 border-t border-outline">
+                <a
+                  href={getAfterCareWhatsAppUrl(selectedCustomer.phone, afterCareLang)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary rounded-md font-label text-label-lg transition-colors duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    chat
+                  </span>
+                  Send After-Care Instructions
+                </a>
+              </div>
             </div>
           </div>
         </div>

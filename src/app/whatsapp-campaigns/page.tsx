@@ -309,12 +309,6 @@ export default function WhatsAppCampaignsPage() {
         </header>
 
         <div className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg w-full">
-          {error && (
-            <div className="p-3.5 rounded-md bg-warning-soft border border-outline text-warning-text font-body text-body-md">
-              {error}
-            </div>
-          )}
-
           {sentNotice && (
             <div className="p-3.5 rounded-md bg-success-soft border border-outline text-success-text font-label text-label-lg flex items-center justify-between gap-3">
               <span>

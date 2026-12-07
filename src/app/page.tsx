@@ -59,6 +59,8 @@ export default function AdminDashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [barsReady, setBarsReady] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +75,7 @@ export default function AdminDashboardPage() {
           setData(json);
           setError("");
           setLoading(false);
+          window.setTimeout(() => setBarsReady(true), 80);
         }
       })
       .catch((err: unknown) => {
@@ -135,23 +138,33 @@ export default function AdminDashboardPage() {
                 Launch WhatsApp Blast
               </span>
             </Link>
+
+            <div className="inline-flex items-center gap-2.5 pl-2 pr-1.5 py-1.5 rounded-md bg-surface-container border border-outline">
+              <img
+                src="/logo.jpg"
+                alt="Vijay"
+                className="w-7 h-7 rounded-full object-cover border border-outline shrink-0"
+              />
+              <span className="font-label text-label-md text-on-surface">
+                Vijay
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(true)}
+                title="Sign out"
+                aria-label="Sign out"
+                className="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  logout
+                </span>
+              </button>
+            </div>
           </div>
         </header>
 
         {/* Main Content */}
         <div className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md lg:gap-gutter-lg w-full">
-          {error && (
-            <div className="p-4 rounded-lg bg-warning-soft border border-outline text-warning-text font-body text-body-md flex flex-wrap items-center justify-between gap-3">
-              <span>{error}</span>
-              <Link
-                href="/admin-settings"
-                className="font-label text-label-sm underline"
-              >
-                Check MongoDB Status
-              </Link>
-            </div>
-          )}
-
           {/* Section 1: Full-Bleed Atelier Video & Kinetic Typography Hero */}
           <AtelierHero />
 
@@ -208,9 +221,21 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {chartItems.length === 0 ? (
+              {loading ? (
+                <div className="h-48 flex flex-col justify-end gap-3 animate-pulse pt-4">
+                  <div className="flex items-end justify-between gap-3 h-36 px-2">
+                    <div className="w-full h-10 bg-surface-container-high rounded" />
+                    <div className="w-full h-16 bg-surface-container-high rounded" />
+                    <div className="w-full h-12 bg-surface-container-high rounded" />
+                    <div className="w-full h-24 bg-surface-container-high rounded" />
+                    <div className="w-full h-20 bg-surface-container-high rounded" />
+                    <div className="w-full h-32 bg-surface-container-high rounded" />
+                  </div>
+                  <div className="h-3 w-full bg-surface-container-high rounded" />
+                </div>
+              ) : chartItems.length === 0 ? (
                 <div className="h-48 flex items-center justify-center text-body-md text-on-surface-variant">
-                  {loading ? "Loading chart..." : "No registration data yet."}
+                  No registration data yet.
                 </div>
               ) : (
                 <StudioAreaChart
@@ -246,7 +271,19 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="flex flex-col gap-4">
-                {(data?.styleBreakdown ?? []).length === 0 ? (
+                {loading ? (
+                  <div className="flex flex-col gap-4 animate-pulse">
+                    {[1, 2, 3].map((n) => (
+                      <div key={n} className="flex flex-col gap-2">
+                        <div className="flex justify-between">
+                          <div className="h-3.5 w-24 bg-surface-container-high rounded" />
+                          <div className="h-3.5 w-14 bg-surface-container-high rounded" />
+                        </div>
+                        <div className="w-full h-2.5 bg-surface-container-high rounded-full" />
+                      </div>
+                    ))}
+                  </div>
+                ) : (data?.styleBreakdown ?? []).length === 0 ? (
                   <p className="font-body text-body-md text-on-surface-variant">
                     {loading ? "Loading style breakdown..." : "No customer styles recorded yet."}
                   </p>
@@ -261,15 +298,15 @@ export default function AdminDashboardPage() {
                           {s.count} ({s.pct}%)
                         </span>
                       </div>
-                      <div className="w-full h-2.5 bg-surface-container border border-outline rounded-full overflow-hidden">
-                        <div
-                          className={`h-full ${STYLE_COLORS[idx % STYLE_COLORS.length]} rounded-full anim-bar-x`}
-                          style={{
-                            width: `${Math.max(10, s.pct)}%`,
-                            animationDelay: `${100 + idx * 80}ms`,
-                          }}
-                        />
-                      </div>
+                        <div className="w-full h-2.5 bg-surface-container border border-outline rounded-full overflow-hidden">
+                          <div
+                            className={`h-full ${STYLE_COLORS[idx % STYLE_COLORS.length]} rounded-full transition-all duration-1000 ease-out`}
+                            style={{
+                              width: barsReady ? `${Math.max(10, s.pct)}%` : "0%",
+                              transitionDelay: `${100 + idx * 100}ms`,
+                            }}
+                          />
+                        </div>
                     </div>
                   ))
                 )}
@@ -393,6 +430,54 @@ export default function AdminDashboardPage() {
           </section>
         </div>
       </div>
+      {showLogoutConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-[2px] p-4"
+        >
+          <div className="w-full max-w-sm rounded-lg bg-surface border border-outline p-6 shadow-xl flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-warning-soft text-warning-text flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  logout
+                </span>
+              </div>
+              <div>
+                <h2
+                  id="logout-dialog-title"
+                  className="font-title text-title-md text-on-surface"
+                >
+                  Sign Out
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Are you sure you want to log out?
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="px-4 py-2 rounded-md border border-outline bg-surface hover:bg-surface-container-high text-on-surface font-label text-label-md transition-colors duration-state-change"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  window.location.href = "/login";
+                }}
+                className="px-4 py-2 rounded-md bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary font-label text-label-md transition-colors duration-state-change"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </StudioShell>
   );
 }

@@ -30,8 +30,14 @@ export async function getMongoDb(): Promise<Db | null> {
     globalForMongo.mongoPromise = client.connect();
   }
 
-  const client = await globalForMongo.mongoPromise;
-  return client.db(DB_NAME);
+  try {
+    const client = await globalForMongo.mongoPromise;
+    return client.db(DB_NAME);
+  } catch (err) {
+    globalForMongo.mongoPromise = undefined;
+    globalForMongo.mongoClient = undefined;
+    throw err;
+  }
 }
 
 export async function ensureMongoAdminUser(): Promise<boolean> {

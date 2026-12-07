@@ -56,6 +56,7 @@ export async function GET(request: Request) {
       style: capitalizeWords(String(d.style || "")),
       snippet: capitalizeWords(String(d.snippet || "")),
       firstVisit: String(d.firstVisit || ""),
+      amount: Number(d.amount || 0),
       consent: String(d.consent || "Opted-In"),
     }));
 
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
       firstVisit?: string;
       snippet?: string;
       notes?: string;
+      amount?: number | string;
       consent?: boolean;
     };
 
@@ -117,8 +119,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const count = await col.countDocuments();
-    const code = `INK-2026-${1011 + count}`;
+    const now = new Date();
+    const month = now.toLocaleString("en-US", { month: "short" });
+    const code = `ITS - ${month}-${now.getDate()}-${now.getFullYear()}`;
 
     const doc = {
       code,
@@ -134,6 +137,7 @@ export async function POST(request: Request) {
         (body.snippet || "").trim() || `${style} consultation`
       ),
       notes: capitalizeSentence(body.notes || ""),
+      amount: body.amount ? Number(body.amount) || 0 : 0,
       consent: body.consent === false ? "Unsubscribed" : "Opted-In",
       createdAt: new Date().toISOString(),
     };
