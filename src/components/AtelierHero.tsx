@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+
 const HERO_VIDEOS = [
   { src: "/hero-logo-banner.jpg", label: "Impressive Tattoo Studioz", type: "image" as const },
   { src: "/videos/tattoo-2.mp4", label: "Neon Sleeve Artistry", type: "video" as const },
