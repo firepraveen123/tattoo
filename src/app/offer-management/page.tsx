@@ -140,12 +140,6 @@ export default function OfferManagementPage() {
         </header>
 
         <div className="flex-1 p-gutter-md lg:p-gutter-lg w-full flex flex-col gap-gutter-md">
-          {error && (
-            <div className="p-3.5 rounded-md bg-warning-soft border border-outline text-warning-text font-body text-body-md">
-              {error}
-            </div>
-          )}
-
           {loading ? (
             <p className="font-body text-body-md text-on-surface-variant">
               Loading offers from MongoDB...

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { WhatsAppChatbot } from "@/components/WhatsAppChatbot";
 
 interface NavItem {
   href: string;
@@ -101,9 +100,11 @@ export function StudioShell({ children }: { children: ReactNode }) {
       {/* Mobile & Tablet Sticky Header (< 1024px) */}
       <header className="lg:hidden sticky top-0 z-30 bg-surface border-b border-outline px-gutter-md py-3 flex items-center justify-between">
         <div className="flex items-center gap-gutter-sm">
-          <div className="w-9 h-9 bg-primary text-on-primary rounded-md flex items-center justify-center font-headline text-label-lg">
-            INK
-          </div>
+          <img
+            src="/logo.jpg"
+            alt="Impressive Tattoo Studioz"
+            className="w-9 h-9 rounded-full object-cover border border-outline shrink-0"
+          />
           <div>
             <span className="font-title text-title-md text-on-surface block">
               IMPRESSIVE TATTOO STUDIOZ
@@ -144,9 +145,11 @@ export function StudioShell({ children }: { children: ReactNode }) {
               onClick={() => setMobileOpen(false)}
               className="flex items-center gap-gutter-sm"
             >
-              <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary-end text-on-primary rounded-md flex items-center justify-center font-headline text-title-md shrink-0">
-                INK
-              </div>
+              <img
+                src="/logo.jpg"
+                alt="Impressive Tattoo Studioz"
+                className="w-10 h-10 rounded-full object-cover border border-outline shrink-0"
+              />
               <div className="flex flex-col">
                 <span className="font-title text-title-md text-on-surface">
                   IMPRESSIVE TATTOO STUDIOZ
@@ -221,43 +224,26 @@ export function StudioShell({ children }: { children: ReactNode }) {
             })}
           </nav>
         </div>
-
-        {/* Bottom Profile Card */}
-        <div className="pt-gutter-lg border-t border-outline mt-gutter-lg">
-          <div className="flex items-center justify-between gap-2 p-3 rounded-lg bg-surface-container border border-outline">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-on-surface text-surface flex items-center justify-center font-headline text-label-lg shrink-0">
-                AD
-              </div>
-              <div className="min-w-0">
-                <p className="font-label text-label-lg text-on-surface truncate">
-                  Studio Owner (Admin)
-                </p>
-                <p className="font-mono text-mono-md text-on-surface-variant truncate">
-                  admin@tattoo.com
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Sign out"
-              aria-label="Sign out"
-              className="p-2 rounded-md hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors duration-state-change shrink-0"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                logout
-              </span>
-            </button>
-          </div>
-        </div>
       </aside>
 
       {/* Main Content Canvas */}
-      <main className="flex-1 min-w-0 pb-20">{children}</main>
-
-      {/* Floating WhatsApp Studio Chatbot */}
-      <WhatsAppChatbot />
+      <main className="flex-1 min-w-0 flex flex-col justify-between">
+        <div className="flex-1">{children}</div>
+        <footer className="border-t border-outline bg-surface px-gutter-md lg:px-gutter-lg py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-on-surface-variant font-body text-body-sm">
+          <span>© 2026 IMPRESSIVE TATTOO STUDIOZ. All rights reserved.</span>
+          <span className="font-label text-label-sm">
+            Powered by{" "}
+            <a
+              href="https://praveenkumarselvan.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              Praveen
+            </a>
+          </span>
+        </footer>
+      </main>
     </div>
   );
 }

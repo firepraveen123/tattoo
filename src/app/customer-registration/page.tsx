@@ -18,6 +18,7 @@ export default function CustomerRegistrationPage() {
   const [firstVisit, setFirstVisit] = useState("2026-12-03");
   const [snippet, setSnippet] = useState("");
   const [notes, setNotes] = useState("");
+  const [amount, setAmount] = useState("");
   const [consent, setConsent] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +48,7 @@ export default function CustomerRegistrationPage() {
           firstVisit,
           snippet,
           notes,
+          amount,
           consent,
         }),
       });
@@ -55,7 +57,10 @@ export default function CustomerRegistrationPage() {
         error?: string;
       };
       if (!res.ok) {
-        const msg = data.error || "Failed to save customer.";
+        const rawMsg = data.error || "Failed to save customer.";
+        const msg = rawMsg.includes("SSL") || rawMsg.includes("MongoDB")
+          ? "Database is not connected. Please check MongoDB Atlas Network Access."
+          : rawMsg;
         setError(msg);
         toast.error("Registration Failed", { description: msg });
       } else {
@@ -70,6 +75,7 @@ export default function CustomerRegistrationPage() {
         setDob("");
         setLocation("");
         setStyle("");
+        setAmount("");
         setSnippet("");
         setNotes("");
       }
@@ -285,18 +291,36 @@ export default function CustomerRegistrationPage() {
 
               {/* Full-Width Fields */}
               <div className="anim-slide-left anim-delay-2 flex flex-col gap-gutter-md">
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-lg text-on-surface">
-                    Tattoo Design Preference &amp; Placement
-                  </span>
-                  <input
-                    type="text"
-                    value={snippet}
-                    onChange={(e) => setSnippet(e.target.value)}
-                    placeholder="Enter tattoo design preference and body placement"
-                    className="w-full px-3.5 py-2.5 bg-surface-container border border-outline rounded-md text-body-md text-on-surface placeholder:text-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                  />
-                </label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-lg text-on-surface">
+                      Amount (₹) *
+                    </span>
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      step="1"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      placeholder="Enter tattoo session amount"
+                      className="w-full px-3.5 py-2.5 bg-surface-container border border-outline rounded-md text-body-md text-on-surface placeholder:text-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-lg text-on-surface">
+                      Tattoo Design Preference &amp; Placement
+                    </span>
+                    <input
+                      type="text"
+                      value={snippet}
+                      onChange={(e) => setSnippet(e.target.value)}
+                      placeholder="Enter tattoo design preference and body placement"
+                      className="w-full px-3.5 py-2.5 bg-surface-container border border-outline rounded-md text-body-md text-on-surface placeholder:text-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                    />
+                  </label>
+                </div>
 
                 <label className="flex flex-col gap-1.5">
                   <span className="font-label text-label-lg text-on-surface">

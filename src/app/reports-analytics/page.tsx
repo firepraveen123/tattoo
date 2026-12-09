@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { StudioAreaChart } from "@/components/StudioAreaChart";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { StudioShell } from "@/components/StudioShell";
 
 interface ReportsResponse {
@@ -69,12 +70,6 @@ export default function ReportsAnalyticsPage() {
         </header>
 
         <div className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg w-full">
-          {error && (
-            <div className="p-3.5 rounded-md bg-warning-soft border border-outline text-warning-text font-body text-body-md">
-              {error}
-            </div>
-          )}
-
           {/* 4 Summary Metric Cards */}
           <section className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-gutter-md lg:gap-gutter-lg">
             <article className="anim-scale-pop anim-delay-1 bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)]">
@@ -82,7 +77,7 @@ export default function ReportsAnalyticsPage() {
                 Total Registered Customers
               </span>
               <p className="font-display text-display-sm text-on-surface mt-1 tabular-nums">
-                {loading ? "—" : (data?.summary.totalCustomers ?? 0).toLocaleString()}
+                {loading ? "—" : <AnimatedNumber value={data?.summary.totalCustomers ?? 0} />}
               </p>
             </article>
             <article className="anim-scale-pop anim-delay-2 bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)]">
@@ -90,7 +85,7 @@ export default function ReportsAnalyticsPage() {
                 WhatsApp Opted-In
               </span>
               <p className="font-display text-display-sm text-primary mt-1 tabular-nums">
-                {loading ? "—" : (data?.summary.optedInCount ?? 0).toLocaleString()}
+                {loading ? "—" : <AnimatedNumber value={data?.summary.optedInCount ?? 0} />}
               </p>
             </article>
             <article className="anim-scale-pop anim-delay-3 bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)]">
@@ -98,7 +93,7 @@ export default function ReportsAnalyticsPage() {
                 Campaign Delivery Rate
               </span>
               <p className="font-display text-display-sm text-success-text mt-1 tabular-nums">
-                {loading ? "—" : `${data?.summary.deliveryRate ?? 0}%`}
+                {loading ? "—" : <AnimatedNumber value={data?.summary.deliveryRate ?? 0} suffix="%" />}
               </p>
             </article>
             <article className="anim-scale-pop anim-delay-4 bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)]">
@@ -106,7 +101,7 @@ export default function ReportsAnalyticsPage() {
                 Failed / Blocked Messages
               </span>
               <p className="font-display text-display-sm text-warning-text mt-1 tabular-nums">
-                {loading ? "—" : data?.summary.totalFailed ?? 0}
+                {loading ? "—" : <AnimatedNumber value={data?.summary.totalFailed ?? 0} />}
               </p>
             </article>
           </section>

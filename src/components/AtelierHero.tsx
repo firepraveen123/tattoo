@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 
+
 const HERO_VIDEOS = [
-  { src: "/videos/tattoo-2.mp4", label: "Neon Sleeve Artistry" },
-  { src: "/videos/tattoo-girl-2.mp4", label: "Fine-Line Portrait" },
-  { src: "/videos/tattoo-girl-3.mp4", label: "Neck & Collarbone Ink" },
-  { src: "/videos/tattoo-girl-4.mp4", label: "Vintage Atelier Ink" },
-  { src: "/videos/tattoo-girl-5.mp4", label: "Bespoke Arm Sleeve" },
-  { src: "/videos/tattoo-girl-6.mp4", label: "Editorial Studio Look" },
+  { src: "/hero-logo-banner.jpg", label: "Impressive Tattoo Studioz", type: "image" as const },
+  { src: "/videos/tattoo-2.mp4", label: "Neon Sleeve Artistry", type: "video" as const },
+  { src: "/videos/tattoo-girl-2.mp4", label: "Fine-Line Portrait", type: "video" as const },
+  { src: "/videos/tattoo-girl-3.mp4", label: "Neck & Collarbone Ink", type: "video" as const },
+  { src: "/videos/tattoo-girl-4.mp4", label: "Vintage Atelier Ink", type: "video" as const },
+  { src: "/videos/tattoo-girl-5.mp4", label: "Bespoke Arm Sleeve", type: "video" as const },
+  { src: "/videos/tattoo-girl-6.mp4", label: "Editorial Studio Look", type: "video" as const },
 ];
 
 export function AtelierHero() {
@@ -26,22 +28,34 @@ export function AtelierHero() {
       aria-label="Impressive Tattoo Studioz Hero"
       className="relative w-full min-h-[680px] lg:min-h-[820px] rounded-lg overflow-hidden border border-outline text-white flex items-center justify-center bg-[#0D1118]"
     >
-      {/* 6-Video Auto-Slider (Girls Only) with 5% Blur */}
-      {HERO_VIDEOS.map((video, idx) => (
-        <video
-          key={video.src}
-          src={video.src}
-          aria-hidden={idx !== activeIndex}
-          className={`absolute inset-0 z-0 w-full h-full object-cover blur-[5px] scale-[1.03] transition-opacity duration-1000 ease-in-out ${
-            idx === activeIndex ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload={idx === 0 ? "auto" : "metadata"}
-        />
-      ))}
+      {/* Auto-Slider (Logo + Videos) */}
+      {HERO_VIDEOS.map((item, idx) =>
+        item.type === "image" ? (
+          <img
+            key={item.src}
+            src={item.src}
+            alt={item.label}
+            aria-hidden={idx !== activeIndex}
+            className={`absolute inset-0 z-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
+              idx === activeIndex ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          />
+        ) : (
+          <video
+            key={item.src}
+            src={item.src}
+            aria-hidden={idx !== activeIndex}
+            className={`absolute inset-0 z-0 w-full h-full object-cover blur-[5px] scale-[1.03] transition-opacity duration-1000 ease-in-out ${
+              idx === activeIndex ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload={idx === 1 ? "auto" : "metadata"}
+          />
+        )
+      )}
 
       {/* Subtle Dark Scrim for Typography Contrast */}
       <div
@@ -50,7 +64,11 @@ export function AtelierHero() {
       />
 
       {/* Centered Company Name & Description (No Box) */}
-      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-14 py-12 flex flex-col items-center justify-center text-center">
+      <div
+        className={`relative z-10 w-full px-6 sm:px-10 lg:px-14 py-12 flex flex-col items-center justify-center text-center transition-opacity duration-500 ${
+          activeIndex === 0 ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
         <h2 className="font-display text-4xl sm:text-6xl md:text-7xl xl:text-[82px] font-extrabold uppercase tracking-[-0.025em] leading-[0.98] drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]">
           <span className="block">
             <span className="kinetic-mask">
