@@ -64,7 +64,11 @@ export function AtelierHero() {
       />
 
       {/* Centered Company Name & Description (No Box) */}
-      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-14 py-12 flex flex-col items-center justify-center text-center">
+      <div
+        className={`relative z-10 w-full px-6 sm:px-10 lg:px-14 py-12 flex flex-col items-center justify-center text-center transition-opacity duration-500 ${
+          activeIndex === 0 ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
         <h2 className="font-display text-4xl sm:text-6xl md:text-7xl xl:text-[82px] font-extrabold uppercase tracking-[-0.025em] leading-[0.98] drop-shadow-[0_6px_24px_rgba(0,0,0,0.75)]">
           <span className="block">
             <span className="kinetic-mask">
