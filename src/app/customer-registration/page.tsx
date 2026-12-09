@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { StudioDatePicker } from "@/components/StudioDatePicker";
 import { StudioSelect } from "@/components/StudioSelect";
@@ -15,13 +15,15 @@ export default function CustomerRegistrationPage() {
   const [gender, setGender] = useState("");
   const [location, setLocation] = useState("");
   const [style, setStyle] = useState("");
-  const [firstVisit, setFirstVisit] = useState(() => {
+  const [firstVisit, setFirstVisit] = useState("");
+
+  useEffect(() => {
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  });
+    setFirstVisit(`${y}-${m}-${d}`);
+  }, []);
   const [snippet, setSnippet] = useState("");
   const [notes, setNotes] = useState("");
   const [amount, setAmount] = useState("");
