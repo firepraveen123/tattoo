@@ -212,7 +212,6 @@ export default function CustomerRegistrationPage() {
                       required
                       inputMode="numeric"
                       value={phoneDigits}
-                      inputMode="numeric"
                       maxLength={10}
                       pattern="\d{10}"
                       onChange={(e) =>
@@ -321,7 +320,6 @@ export default function CustomerRegistrationPage() {
                       inputMode="numeric"
                       pattern="\d+"
                       value={amount}
-                      inputMode="numeric"
                       onChange={(e) =>
                         setAmount(e.target.value.replace(/\D/g, ""))
                       }
