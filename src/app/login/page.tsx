@@ -194,6 +194,7 @@ export default function LoginPage() {
           message: "Welcome back to IMPRESSIVE TATTOO STUDIOZ.",
         })
       );
+      new Audio("/welcome.mp3").play().catch(() => {});
       router.push("/");
       router.refresh();
     } catch {
@@ -470,6 +471,17 @@ export default function LoginPage() {
               </button>
             </div>
           </form>
+          <p className="mt-6 text-center text-xs text-white/50">
+            Powered &amp; Developed by{" "}
+            <a
+              href="https://praveenkumarselvan.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-300 hover:underline"
+            >
+              Praveen
+            </a>
+          </p>
         </main>
       </div>
     </div>
