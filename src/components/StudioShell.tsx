@@ -106,7 +106,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
             className="w-9 h-9 rounded-full object-cover border border-outline shrink-0"
           />
           <div>
-            <span className="font-title text-title-md text-on-surface block">
+            <span className="font-title text-xs font-bold bg-gradient-to-r from-primary to-primary-end bg-clip-text text-transparent whitespace-nowrap block">
               IMPRESSIVE TATTOO STUDIOZ
             </span>
           </div>
@@ -151,7 +151,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
                 className="w-10 h-10 rounded-full object-cover border border-outline shrink-0"
               />
               <div className="flex flex-col">
-                <span className="font-title text-title-md text-on-surface">
+                <span className="font-title text-[13px] font-bold bg-gradient-to-r from-primary to-primary-end bg-clip-text text-transparent whitespace-nowrap">
                   IMPRESSIVE TATTOO STUDIOZ
                 </span>
               </div>
@@ -229,10 +229,21 @@ export function StudioShell({ children }: { children: ReactNode }) {
       {/* Main Content Canvas */}
       <main className="flex-1 min-w-0 flex flex-col justify-between">
         <div className="flex-1">{children}</div>
-        <footer className="border-t border-outline bg-surface px-gutter-md lg:px-gutter-lg py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-on-surface-variant font-body text-body-sm">
-          <span>© 2026 IMPRESSIVE TATTOO STUDIOZ. All rights reserved.</span>
+        <footer className="border-t border-outline bg-surface px-gutter-md lg:px-gutter-lg py-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-on-surface-variant font-display text-xs tracking-wide">
+          <span className="font-semibold text-on-surface">
+            © 2026{" "}
+            <a
+              href="https://tn29hub.vercel.app/tattoo"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              IMPRESSIVE TATTOO STUDIOZ
+            </a>
+            . All rights reserved.
+          </span>
           <span className="font-label text-label-sm">
-            Powered by{" "}
+            Powered &amp; Developed by{" "}
             <a
               href="https://praveenkumarselvan.vercel.app/"
               target="_blank"
