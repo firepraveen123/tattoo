@@ -73,6 +73,7 @@ export async function GET() {
 
     // 6-month registration series
     const monthBuckets = new Map<string, number>();
+    const amountBuckets = new Map<string, number>();
     const now = new Date();
     const orderedMonths: { key: string; month: string }[] = [];
     for (let i = 5; i >= 0; i--) {
@@ -80,19 +81,23 @@ export async function GET() {
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       orderedMonths.push({ key, month: MONTH_LABELS[d.getMonth()] });
       monthBuckets.set(key, 0);
+      amountBuckets.set(key, 0);
     }
     for (const c of allCustomers) {
       const key = String(c.firstVisit || "").slice(0, 7);
       if (monthBuckets.has(key)) {
         monthBuckets.set(key, (monthBuckets.get(key) || 0) + 1);
+        amountBuckets.set(key, (amountBuckets.get(key) || 0) + (Number(c.amount) || 0));
       }
     }
     const maxReg = Math.max(1, ...Array.from(monthBuckets.values()));
     const registrationSeries = orderedMonths.map(({ key, month }) => {
       const val = monthBuckets.get(key) || 0;
+      const amt = amountBuckets.get(key) || 0;
       return {
         month,
         value: val,
+        amount: amt,
         max: maxReg,
         label: String(val),
       };

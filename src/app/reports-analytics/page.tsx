@@ -34,6 +34,7 @@ export default function ReportsAnalyticsPage() {
 
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [showFilterDrawer, setShowFilterDrawer] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -78,80 +79,19 @@ export default function ReportsAnalyticsPage() {
               Studio CRM &amp; WhatsApp Performance Reports
             </h1>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowFilterDrawer(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-outline bg-surface hover:bg-surface-container-high text-on-surface font-label text-label-md transition-colors shrink-0"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              filter_list
+            </span>
+            <span>Filter{(fromDate || toDate) ? " (Active)" : ""}</span>
+          </button>
         </header>
 
         <div className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg w-full">
-          {/* Date-Wise Filter Bar */}
-          <section className="bg-surface border border-outline rounded-lg px-5 py-3.5 shadow-[0_1px_2px_0_rgba(24,24,27,0.04)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  date_range
-                </span>
-              </div>
-              <div>
-                <p className="font-label text-label-md text-on-surface">
-                  Date-Wise Filter
-                </p>
-                <p className="font-body text-body-sm text-on-surface-variant">
-                  Filter revenue and client metrics by visit date
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="w-44">
-                <StudioDatePicker
-                  value={fromDate}
-                  onChange={setFromDate}
-                  placeholder="From date"
-                  ariaLabel="From Date"
-                />
-              </div>
-              <span className="text-on-surface-variant text-sm">→</span>
-              <div className="w-44">
-                <StudioDatePicker
-                  value={toDate}
-                  onChange={setToDate}
-                  placeholder="To date"
-                  ariaLabel="To Date"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const params = new URLSearchParams();
-                  if (fromDate) params.set("from", fromDate);
-                  if (toDate) params.set("to", toDate);
-                  const qs = params.toString();
-                  setLoading(true);
-                  fetch(`/api/reports${qs ? `?${qs}` : ""}`)
-                    .then((res) => res.json())
-                    .then((json: ReportsResponse) => {
-                      setData(json);
-                      setLoading(false);
-                    })
-                    .catch(() => setLoading(false));
-                }}
-                className="px-4 py-2.5 rounded-md bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary font-label text-label-sm transition-colors"
-              >
-                Filter
-              </button>
-              {(fromDate || toDate) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFromDate("");
-                    setToDate("");
-                  }}
-                  className="px-3.5 py-2.5 rounded-md border border-outline bg-surface-container hover:bg-surface-container-high text-on-surface font-label text-label-sm transition-colors"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </section>
-
           {/* 4 Summary Metric Cards */}
           <section className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-gutter-md lg:gap-gutter-lg">
             <article className="anim-scale-pop anim-delay-1 bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)]">
@@ -354,6 +294,76 @@ export default function ReportsAnalyticsPage() {
           </section>
         </div>
       </div>
+      {showFilterDrawer && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="filter-drawer-title"
+          className="fixed inset-0 z-50 flex justify-end bg-on-surface/25"
+        >
+          <div className="w-full max-w-sm bg-surface border-l border-outline min-h-screen p-gutter-lg flex flex-col justify-between">
+            <div className="flex flex-col gap-5">
+              <div className="flex items-center justify-between border-b border-outline pb-4">
+                <h2 id="filter-drawer-title" className="font-headline text-headline-md text-on-surface">
+                  Date-Wise Filter
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowFilterDrawer(false)}
+                  aria-label="Close filter drawer"
+                  className="w-9 h-9 rounded-md border border-outline bg-surface hover:bg-surface-container-high flex items-center justify-center text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  From Date
+                </span>
+                <StudioDatePicker
+                  value={fromDate}
+                  onChange={setFromDate}
+                  placeholder="Select start date"
+                  ariaLabel="From Date"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  To Date
+                </span>
+                <StudioDatePicker
+                  value={toDate}
+                  onChange={setToDate}
+                  placeholder="Select end date"
+                  ariaLabel="To Date"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 pt-4 border-t border-outline">
+              <button
+                type="button"
+                onClick={() => {
+                  setFromDate("");
+                  setToDate("");
+                  setShowFilterDrawer(false);
+                }}
+                className="flex-1 px-4 py-2.5 rounded-md border border-outline bg-surface hover:bg-surface-container-high text-on-surface font-label text-label-md"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFilterDrawer(false)}
+                className="flex-1 px-4 py-2.5 rounded-md bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary font-label text-label-md"
+              >
+                Apply Filter
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </StudioShell>
   );
 }
