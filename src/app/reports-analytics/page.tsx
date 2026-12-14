@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { StudioAreaChart } from "@/components/StudioAreaChart";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { StudioDatePicker } from "@/components/StudioDatePicker";
 import { StudioShell } from "@/components/StudioShell";
 
 interface ReportsResponse {
@@ -11,6 +12,9 @@ interface ReportsResponse {
     optedInCount: number;
     deliveryRate: number;
     totalFailed: number;
+    weeklyAmount: number;
+    monthlyAmount: number;
+    yearlyAmount: number;
   };
   monthlyCustomers: { month: string; value: number; height: string }[];
   styleInterest: { label: string; count: number; pct: string; width: string }[];
@@ -28,9 +32,16 @@ export default function ReportsAnalyticsPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+
   useEffect(() => {
     let active = true;
-    fetch("/api/reports")
+    const params = new URLSearchParams();
+    if (fromDate) params.set("from", fromDate);
+    if (toDate) params.set("to", toDate);
+    const qs = params.toString();
+    fetch(`/api/reports${qs ? `?${qs}` : ""}`)
       .then(async (res) => {
         const json = (await res.json()) as ReportsResponse;
         if (!res.ok) throw new Error(json.error || "Failed to load reports");
@@ -53,7 +64,7 @@ export default function ReportsAnalyticsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [fromDate, toDate]);
 
   return (
     <StudioShell>
@@ -70,6 +81,77 @@ export default function ReportsAnalyticsPage() {
         </header>
 
         <div className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg w-full">
+          {/* Date-Wise Filter Bar */}
+          <section className="bg-surface border border-outline rounded-lg px-5 py-3.5 shadow-[0_1px_2px_0_rgba(24,24,27,0.04)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  date_range
+                </span>
+              </div>
+              <div>
+                <p className="font-label text-label-md text-on-surface">
+                  Date-Wise Filter
+                </p>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Filter revenue and client metrics by visit date
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="w-44">
+                <StudioDatePicker
+                  value={fromDate}
+                  onChange={setFromDate}
+                  placeholder="From date"
+                  ariaLabel="From Date"
+                />
+              </div>
+              <span className="text-on-surface-variant text-sm">→</span>
+              <div className="w-44">
+                <StudioDatePicker
+                  value={toDate}
+                  onChange={setToDate}
+                  placeholder="To date"
+                  ariaLabel="To Date"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const params = new URLSearchParams();
+                  if (fromDate) params.set("from", fromDate);
+                  if (toDate) params.set("to", toDate);
+                  const qs = params.toString();
+                  setLoading(true);
+                  fetch(`/api/reports${qs ? `?${qs}` : ""}`)
+                    .then((res) => res.json())
+                    .then((json: ReportsResponse) => {
+                      setData(json);
+                      setLoading(false);
+                    })
+                    .catch(() => setLoading(false));
+                }}
+                className="px-4 py-2.5 rounded-md bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary font-label text-label-sm transition-colors"
+              >
+                Filter
+              </button>
+              {(fromDate || toDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFromDate("");
+                    setToDate("");
+                  }}
+                  className="px-3.5 py-2.5 rounded-md border border-outline bg-surface-container hover:bg-surface-container-high text-on-surface font-label text-label-sm transition-colors"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </section>
+
           {/* 4 Summary Metric Cards */}
           <section className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-gutter-md lg:gap-gutter-lg">
             <article className="anim-scale-pop anim-delay-1 bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)]">
@@ -103,6 +185,64 @@ export default function ReportsAnalyticsPage() {
               <p className="font-display text-display-sm text-warning-text mt-1 tabular-nums">
                 {loading ? "—" : <AnimatedNumber value={data?.summary.totalFailed ?? 0} />}
               </p>
+            </article>
+          </section>
+
+          {/* Weekly / Monthly / Yearly Collection Row */}
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md lg:gap-gutter-lg">
+            <article className="bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)] flex items-center justify-between gap-4">
+              <div>
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Weekly Collection
+                </span>
+                <p className="font-display text-display-sm text-on-surface mt-1 tabular-nums">
+                  {loading ? "—" : `₹${(data?.summary.weeklyAmount ?? 0).toLocaleString("en-IN")}`}
+                </p>
+                <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
+                  Last 7 days
+                </p>
+              </div>
+              <div className="w-11 h-11 rounded-full bg-surface-container text-on-surface flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  calendar_view_week
+                </span>
+              </div>
+            </article>
+            <article className="bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)] flex items-center justify-between gap-4">
+              <div>
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Monthly Collection
+                </span>
+                <p className="font-display text-display-sm text-primary mt-1 tabular-nums">
+                  {loading ? "—" : `₹${(data?.summary.monthlyAmount ?? 0).toLocaleString("en-IN")}`}
+                </p>
+                <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
+                  This month
+                </p>
+              </div>
+              <div className="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  calendar_month
+                </span>
+              </div>
+            </article>
+            <article className="bg-surface border border-outline rounded-lg p-gutter-lg shadow-[0_1px_2px_0_rgba(24,24,27,0.04)] flex items-center justify-between gap-4">
+              <div>
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  Yearly Collection
+                </span>
+                <p className="font-display text-display-sm text-success-text mt-1 tabular-nums">
+                  {loading ? "—" : `₹${(data?.summary.yearlyAmount ?? 0).toLocaleString("en-IN")}`}
+                </p>
+                <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
+                  This year
+                </p>
+              </div>
+              <div className="w-11 h-11 rounded-full bg-success-soft text-success-text flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  account_balance_wallet
+                </span>
+              </div>
             </article>
           </section>
 

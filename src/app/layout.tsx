@@ -19,13 +19,26 @@ export const metadata: Metadata = {
   title: "IMPRESSIVE TATTOO STUDIOZ — CRM & WhatsApp",
   description:
     "Studio CRM, Customer Management, WhatsApp Campaigns, Offer Management, and Analytics for Impressive Tattoo Studioz.",
+  openGraph: {
+    title: "IMPRESSIVE TATTOO STUDIOZ — CRM & WhatsApp",
+    description:
+      "Studio CRM, Customer Management, WhatsApp Campaigns, Offer Management, and Analytics for Impressive Tattoo Studioz.",
+    images: ["/logo.jpg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "IMPRESSIVE TATTOO STUDIOZ — CRM & WhatsApp",
+    description:
+      "Studio CRM, Customer Management, WhatsApp Campaigns, Offer Management, and Analytics for Impressive Tattoo Studioz.",
+    images: ["/logo.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased scroll-smooth`}
     >
       <head>
         <link

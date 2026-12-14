@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 
 const HERO_VIDEOS = [
@@ -15,105 +15,6 @@ const HERO_VIDEOS = [
 
 export function AtelierHero() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const intervalRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    let started = false;
-
-    const startBeat = () => {
-      if (started) return;
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") {
-        ctx.resume().catch(() => {});
-      }
-      started = true;
-      audioCtxRef.current = ctx;
-
-      const chords = [
-        [261.63, 329.63, 392.0, 493.88], // Cmaj7
-        [220.0, 261.63, 329.63, 392.0],  // Am7
-        [146.83, 220.0, 261.63, 329.63], // Dm9
-        [196.0, 246.94, 293.66, 349.23], // G7
-      ];
-      const bassNotes = [65.41, 55.0, 73.42, 49.0];
-      let step = 0;
-
-      const tick = () => {
-        if (!audioCtxRef.current) return;
-        const now = ctx.currentTime;
-
-        // Warm sultry electric-piano chord every 4 steps
-        if (step % 4 === 0) {
-          const chordIdx = Math.floor(step / 4) % chords.length;
-          chords[chordIdx].forEach((freq) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.1, now + 0.12);
-            gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.5);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 1.9);
-          });
-
-          // Deep smooth sub-bass
-          const bassOsc = ctx.createOscillator();
-          const bassGain = ctx.createGain();
-          bassOsc.type = "sine";
-          bassOsc.frequency.setValueAtTime(bassNotes[chordIdx], now);
-          bassGain.gain.setValueAtTime(0.001, now);
-          bassGain.gain.exponentialRampToValueAtTime(0.35, now + 0.08);
-          bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-          bassOsc.connect(bassGain);
-          bassGain.connect(ctx.destination);
-          bassOsc.start(now);
-          bassOsc.stop(now + 1.8);
-        }
-
-        // Soft R&B kick on 0 and 2
-        if (step % 2 === 0) {
-          const kickOsc = ctx.createOscillator();
-          const kickGain = ctx.createGain();
-          kickOsc.type = "sine";
-          kickOsc.frequency.setValueAtTime(95, now);
-          kickOsc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
-          kickGain.gain.setValueAtTime(0.4, now);
-          kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-          kickOsc.connect(kickGain);
-          kickGain.connect(ctx.destination);
-          kickOsc.start(now);
-          kickOsc.stop(now + 0.22);
-        }
-
-        step += 1;
-      };
-
-      tick();
-      intervalRef.current = window.setInterval(tick, 380);
-    };
-
-    startBeat();
-    const onInteract = () => {
-      startBeat();
-      if (started) window.removeEventListener("pointerdown", onInteract);
-    };
-    window.addEventListener("pointerdown", onInteract);
-
-    return () => {
-      window.removeEventListener("pointerdown", onInteract);
-      if (intervalRef.current) window.clearInterval(intervalRef.current);
-      if (audioCtxRef.current) audioCtxRef.current.close().catch(() => {});
-    };
-  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

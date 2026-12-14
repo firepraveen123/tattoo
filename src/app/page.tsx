@@ -13,6 +13,7 @@ interface DashboardResponse {
     optedInCount: number;
     totalCampaigns: number;
     avgDeliveryRate: number;
+    todayAmount: number;
   };
   registrationSeries: {
     month: string;
@@ -117,6 +118,13 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-success-soft border border-outline text-success-text">
+              <span className="font-label text-label-sm uppercase">Today&apos;s Collection</span>
+              <span className="font-mono text-mono-md font-bold tabular-nums">
+                ₹{(kpis?.todayAmount ?? 0).toLocaleString("en-IN")}
+              </span>
+            </div>
+
             <Link
               href="/customer-registration"
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-surface hover:bg-surface-container-high text-on-surface border border-outline rounded-md transition-colors duration-state-change ease-state-change"

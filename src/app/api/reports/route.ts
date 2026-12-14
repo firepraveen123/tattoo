@@ -16,7 +16,7 @@ const MONTH_LABELS = [
   "Dec",
 ];
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const db = await getMongoDb();
     if (!db) {
@@ -26,10 +26,21 @@ export async function GET() {
       );
     }
 
-    const [customers, campaigns] = await Promise.all([
+    const { searchParams } = new URL(request.url);
+    const fromDate = (searchParams.get("from") || "").trim();
+    const toDate = (searchParams.get("to") || "").trim();
+
+    const [allCustomers, campaigns] = await Promise.all([
       db.collection("customers").find({}).toArray(),
       db.collection("campaigns").find({}).toArray(),
     ]);
+
+    const customers = allCustomers.filter((c) => {
+      const visit = String(c.firstVisit || "").slice(0, 10);
+      if (fromDate && (!visit || visit < fromDate)) return false;
+      if (toDate && (!visit || visit > toDate)) return false;
+      return true;
+    });
 
     const totalCustomers = customers.length;
     const totalSent = campaigns.reduce((s, c) => s + Number(c.sent || 0), 0);
@@ -88,12 +99,36 @@ export async function GET() {
         };
       });
 
+    const today = new Date();
+    const weekAgo = new Date(today);
+    weekAgo.setDate(today.getDate() - 7);
+    const currentYear = String(today.getFullYear());
+    const currentMonth = `${currentYear}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+
+    let weeklyAmount = 0;
+    let monthlyAmount = 0;
+    let yearlyAmount = 0;
+    for (const c of customers) {
+      const amt = Number(c.amount) || 0;
+      const visit = String(c.firstVisit || "").slice(0, 10);
+      if (!visit) continue;
+      if (visit.startsWith(currentYear)) yearlyAmount += amt;
+      if (visit.startsWith(currentMonth)) monthlyAmount += amt;
+      const visitDate = new Date(`${visit}T00:00:00`);
+      if (!Number.isNaN(visitDate.getTime()) && visitDate >= weekAgo && visitDate <= today) {
+        weeklyAmount += amt;
+      }
+    }
+
     return NextResponse.json({
       summary: {
         totalCustomers,
         optedInCount: customers.filter((c) => c.consent === "Opted-In").length,
         deliveryRate,
         totalFailed,
+        weeklyAmount,
+        monthlyAmount,
+        yearlyAmount,
       },
       monthlyCustomers,
       styleInterest,
