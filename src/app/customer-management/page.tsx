@@ -54,6 +54,7 @@ export default function CustomerManagementPage() {
   const [dateFilter, setDateFilter] = useState("");
   const [afterCareLang, setAfterCareLang] = useState<AfterCareLang>("tamil");
   const [savingEdit, setSavingEdit] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
   const [editForm, setEditForm] = useState({
     name: "",
     email: "",
@@ -462,7 +463,7 @@ export default function CustomerManagementPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => void handleDelete(c.id)}
+                              onClick={() => setDeleteTarget(c)}
                               aria-label={`Delete ${c.name}`}
                               className="p-1.5 rounded-md hover:bg-primary-container text-on-surface-variant hover:text-on-primary-container transition-colors duration-state-change"
                             >
@@ -628,6 +629,55 @@ export default function CustomerManagementPage() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+      {deleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-[2px] p-4"
+        >
+          <div className="w-full max-w-sm rounded-lg bg-surface border border-outline p-6 shadow-xl flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-warning-soft text-warning-text flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  delete
+                </span>
+              </div>
+              <div>
+                <h2
+                  id="delete-dialog-title"
+                  className="font-title text-title-md text-on-surface"
+                >
+                  Delete Customer
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Are you sure you want to delete <span className="font-semibold text-on-surface">{deleteTarget.name}</span>?
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-md border border-outline bg-surface hover:bg-surface-container-high text-on-surface font-label text-label-md transition-colors duration-state-change"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const id = deleteTarget.id;
+                  setDeleteTarget(null);
+                  void handleDelete(id);
+                }}
+                className="px-4 py-2 rounded-md bg-gradient-to-r from-primary to-primary-end hover:opacity-95 text-on-primary font-label text-label-md transition-colors duration-state-change"
+              >
+                Delete
+              </button>
             </div>
           </div>
         </div>

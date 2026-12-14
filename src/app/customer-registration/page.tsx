@@ -37,6 +37,12 @@ export default function CustomerRegistrationPage() {
     e.preventDefault();
     setError("");
     setSavedCode("");
+    if (phoneDigits.trim().length !== 10) {
+      const msg = "Please enter a valid 10-digit WhatsApp number.";
+      setError(msg);
+      toast.error("Invalid Number", { description: msg });
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -206,7 +212,12 @@ export default function CustomerRegistrationPage() {
                       required
                       inputMode="numeric"
                       value={phoneDigits}
-                      onChange={(e) => setPhoneDigits(e.target.value)}
+                      inputMode="numeric"
+                      maxLength={10}
+                      pattern="\d{10}"
+                      onChange={(e) =>
+                        setPhoneDigits(e.target.value.replace(/\D/g, "").slice(0, 10))
+                      }
                       placeholder="Enter 10-digit WhatsApp number"
                       className="flex-1 min-w-0 px-3.5 py-2.5 bg-surface-container border border-outline rounded-md font-mono text-mono-md text-on-surface placeholder:text-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     />
@@ -305,12 +316,15 @@ export default function CustomerRegistrationPage() {
                       Amount (₹) *
                     </span>
                     <input
-                      type="number"
+                      type="text"
                       required
-                      min="0"
-                      step="1"
+                      inputMode="numeric"
+                      pattern="\d+"
                       value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
+                      inputMode="numeric"
+                      onChange={(e) =>
+                        setAmount(e.target.value.replace(/\D/g, ""))
+                      }
                       placeholder="Enter tattoo session amount"
                       className="w-full px-3.5 py-2.5 bg-surface-container border border-outline rounded-md text-body-md text-on-surface placeholder:text-outline-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     />

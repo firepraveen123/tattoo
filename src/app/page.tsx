@@ -18,6 +18,7 @@ interface DashboardResponse {
   registrationSeries: {
     month: string;
     value: number;
+    amount?: number;
     max: number;
     label: string;
   }[];
@@ -54,7 +55,7 @@ const STYLE_COLORS = [
 ];
 
 export default function AdminDashboardPage() {
-  const [chartMode, setChartMode] = useState<"registrations" | "delivery">(
+  const [chartMode, setChartMode] = useState<"registrations" | "delivery" | "amount">(
     "registrations"
   );
   const [data, setData] = useState<DashboardResponse | null>(null);
@@ -96,6 +97,13 @@ export default function AdminDashboardPage() {
   const chartItems =
     chartMode === "registrations"
       ? data?.registrationSeries ?? []
+      : chartMode === "amount"
+      ? (data?.registrationSeries ?? []).map((m) => ({
+          month: m.month,
+          value: m.amount ?? 0,
+          max: 10000,
+          label: `₹${(m.amount ?? 0).toLocaleString("en-IN")}`,
+        }))
       : (data?.registrationSeries ?? []).map((m) => ({
           month: m.month,
           value: kpis?.avgDeliveryRate ?? 0,
@@ -225,6 +233,19 @@ export default function AdminDashboardPage() {
                     }
                   >
                     Delivery %
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={chartMode === "amount"}
+                    onClick={() => setChartMode("amount")}
+                    className={
+                      chartMode === "amount"
+                        ? "px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm whitespace-nowrap transition-colors duration-state-change"
+                        : "px-3.5 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change"
+                    }
+                  >
+                    Amount (₹)
                   </button>
                 </div>
               </div>
