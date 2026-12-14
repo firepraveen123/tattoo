@@ -119,9 +119,13 @@ export async function GET() {
 
     const today = new Date();
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    const todayAmount = customers
-      .filter((c) => String(c.firstVisit || "").slice(0, 10) === todayStr)
-      .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+    const todayDocs = await customersCol
+      .find({ firstVisit: todayStr }, { projection: { amount: 1 } })
+      .toArray();
+    const todayAmount = todayDocs.reduce(
+      (sum, c) => sum + (Number(c.amount) || 0),
+      0
+    );
 
     return NextResponse.json({
       kpis: {
