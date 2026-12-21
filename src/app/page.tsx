@@ -126,6 +126,19 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                new Audio("/welcome.mp3").play().catch(() => {});
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-surface hover:bg-surface-container-high text-on-surface border border-outline rounded-md font-label text-label-md transition-colors duration-state-change"
+            >
+              <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">
+                volume_up
+              </span>
+              <span>Welcome Audio</span>
+            </button>
+
             <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-success-soft border border-outline text-success-text">
               <span className="font-label text-label-sm uppercase">Today&apos;s Collection</span>
               <span className="font-mono text-mono-md font-bold tabular-nums">

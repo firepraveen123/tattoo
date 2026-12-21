@@ -19,6 +19,10 @@ export const metadata: Metadata = {
   title: "IMPRESSIVE TATTOO STUDIOZ — CRM & WhatsApp",
   description:
     "Studio CRM, Customer Management, WhatsApp Campaigns, Offer Management, and Analytics for Impressive Tattoo Studioz.",
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
   openGraph: {
     title: "IMPRESSIVE TATTOO STUDIOZ — CRM & WhatsApp",
     description:
